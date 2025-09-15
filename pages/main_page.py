@@ -25,18 +25,22 @@ class MainPage(BasePage):
     def scroll_to_faq_section(self, timeout=10):
         self.scroll_to_element(MainPageLocators.faq_section, timeout)
 
+ 
 
-    @allure.step("Кликнуть на элемент/вопрос с обработкой куки")
+    @allure.step("Кликнуть на элемент/вопрос с обработкой перекрытия")
     def click_on_element(self, data):
         locator = MainPageLocators.faq_question[data] 
-        element = self.wait_for_element(locator)
+        element = self.wait_for_element(locator, 30)
+        self.wait_for_element_visible(locator, 30)
         self.execute_script("arguments[0].scrollIntoView();", element) 
         element.click() 
 
+   
     @allure.step("Подождать прогрузки ответа")
     def wait_for_element_answer(self, data): 
-        self.wait_for_element(MainPageLocators.faq_answer[data], 30)
-        
+        self.wait_for_element(MainPageLocators.faq_answer[data], 40)
+        self.wait_for_element_visible(MainPageLocators.faq_answer[data], 40)
+
     @allure.step("Получить текст элемента/ответа") 
     def get_element_text(self, data):
         element = self.wait_for_element(MainPageLocators.faq_answer[data])

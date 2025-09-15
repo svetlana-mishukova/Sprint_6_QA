@@ -25,9 +25,6 @@ class TestMainPage:
         main_page.scroll_to_faq_section()
         main_page.click_on_element(question_number)
         main_page.wait_for_element_answer(question_number)               
-        main_page.scroll_to_faq_section() 
-        main_page.click_on_element(question_number)
-        main_page.wait_for_element_answer(question_number)
         actual_text = main_page.get_element_text(question_number)
         
         assert actual_text == expected_text, (

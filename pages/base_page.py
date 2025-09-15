@@ -36,7 +36,7 @@ class BasePage:
     def wait_for_element_clickable(self, locator, timeout=30):
         return WebDriverWait(self.driver, timeout).until(expected_conditions.element_to_be_clickable(locator))
 
-     
+      
     @allure.step("Проверить отображение элемента")
     def is_element_visible(self, element):
         return element.is_displayed() and element.size['height'] > 0 and element.size['width'] > 0
@@ -73,7 +73,17 @@ class BasePage:
         self.execute_script("arguments[0].scrollIntoView({behavior: 'smooth', block: 'center'});", element)
         assert self.is_element_visible(element), "Элемент не стал видимым после скролла"
 
+    @allure.step("Ожидать исчезновения перекрывающего элемента")
+    def wait_for_overlay_dismiss(self, locator, timeout=10):
+        self.wait_for_element_disappear(locator, timeout)
 
+    @allure.step("Ожидать видимости элемента")
+    def wait_for_element_visible(self, locator, timeout=30):
+        return WebDriverWait(self.driver, timeout).until(expected_conditions.visibility_of_element_located(locator))
+    
+    @allure.step("Ожидать исчезновения элемента")
+    def wait_for_element_disappear(self, locator, timeout=10):
+        WebDriverWait(self.driver, timeout).until_not(expected_conditions.presence_of_element_located(locator))   
 
 
     @allure.step("Очистить поле ввода")
