@@ -20,7 +20,6 @@ def browser():
     options.add_argument("--disable-extensions")  
     options.add_argument("--disable-gpu") 
     options.add_argument("--no-sandbox")
-   #options.add_argument("--headless") 
     driver = webdriver.Firefox(options=options)
     driver.implicitly_wait(60)
     yield driver
@@ -33,7 +32,5 @@ def main_page(browser):
     page.open_main_page()
     return page
 
-@pytest.fixture
-def order_page(browser):
-    return OrderPage(browser)
+
 

@@ -10,6 +10,7 @@ from selenium.webdriver.support.ui import Select
 import time
 from curl import main_site
 
+
 class OrderPage(BasePage):
     
     def __init__(self, driver):
@@ -18,7 +19,7 @@ class OrderPage(BasePage):
 
     @allure.step("Открыть главную страницу")
     def open_main_page(self):
-        self.driver.get(main_site)
+        self.open_url(main_site)   
         self.wait_for_element(OrderPageLocators.order_button_TOP, 50)
 
        
@@ -28,32 +29,31 @@ class OrderPage(BasePage):
     }     
    
     @allure.step("Скролл до элемента/точки входа в сценарий")
-    def scroll_to_element(self, entry_point, timeout=10):
+    def scroll_to_entry_point(self, entry_point, timeout=10):
         button_locator = self.ORDER_BUTTONS.get(entry_point)
-        element = self.wait_for_element(button_locator, timeout)
-        self.driver.execute_script("arguments[0].scrollIntoView({behavior: 'smooth', block: 'center'});", element)
-        WebDriverWait(self.driver, 5).until(lambda driver: self.is_element_visible(element))
+        self.scroll_to_element(button_locator, timeout)
 
-    @allure.step("Проверка видимости элемента, логирование результата проверки")
+    @allure.step("Проверка видимости элемента")
     def is_element_visible(self, element):
         visibility = element.is_displayed() and element.size['height'] > 0 and element.size['width'] > 0
-        print(f"Элемент {element.get_attribute('id')} видимый: {visibility}")
         return visibility    
 
     @allure.step("Начать сценарий заказа через указанную точку входа")
-    def start_order_flow(self, entry_point, timeout=20):
+    def start_order_flow(self, entry_point):
         button_locator = self.ORDER_BUTTONS.get(entry_point)
         self.click_element(button_locator)
 
-        
-    @allure.step("Проверить отображение заголовка страницы 'Для кого самокат'")
-    def check_display_element_scooter(self):
-        self.check_display_element(OrderPageLocators.scooter)
-
     @allure.step("Подождать прогрузки страницы 'Для кого самокат'")
     def wait_for_element_scooter(self, timeout=10):
-        return WebDriverWait(self.driver, timeout).until(expected_conditions.visibility_of_element_located(OrderPageLocators.scooter))
-    
+        self.wait_for_element(OrderPageLocators.scooter, timeout)
+
+    @allure.step("Проверить отображение заголовка страницы 'Для кого самокат'")
+    def check_display_element_scooter(self):
+        element = self.wait_for_element(OrderPageLocators.scooter)
+        is_visible = self.is_element_visible(element)
+        allure.attach(f"Элемент {OrderPageLocators.scooter} виден: {is_visible}", name="Видимость элемента")
+        assert is_visible, "Заголовок 'Для кого самокат' не отображается"
+
     
     @allure.step("Заполнение формы 'Для кого самокат' и нажатие кнопки 'Далее'")
     def filling_first_form_data(self, test_data):
@@ -74,17 +74,23 @@ class OrderPage(BasePage):
     def select_metro_station(self, test_data):
         self.click_element(OrderPageLocators.metro)
         self.send_keys_to_input(OrderPageLocators.metro, test_data[3])
-        metro_option = WebDriverWait(self.driver, 20).until(expected_conditions.element_to_be_clickable(OrderPageLocators.metro_options_select_station))
-        metro_option.click()
+        self.wait_for_element(OrderPageLocators.metro_options_select_station)
+        self.click_element(OrderPageLocators.metro_options_select_station)
 
     @allure.step("Проверить отображение заголовка страницы 'Про аренду'")
     def check_display_element_rent(self):
-        self.check_display_element(OrderPageLocators.rent)
+        element = self.wait_for_element(OrderPageLocators.rent)
+        assert self.is_element_visible(element), "Заголовок 'Про аренду' не отображается"
 
     @allure.step("Подождать прогрузки страницы 'Про аренду'")
     def wait_for_element_rent(self, timeout=10):
-        return WebDriverWait(self.driver, timeout).until(expected_conditions.visibility_of_element_located(OrderPageLocators.rent))
+        self.wait_for_element(OrderPageLocators.rent, timeout)
 
+    @allure.step("Проверить отображение заголовка страницы 'Про аренду'")
+    def check_display_element_rent(self):
+        element = self.wait_for_element(OrderPageLocators.rent)
+        assert self.is_element_visible(element), "Заголовок 'Про аренду' не отображается"
+    
     @allure.step("Заполнение формы 'Про аренду' и нажатие кнопки 'Заказать'")
     def filling_second_form_data(self, test_data):
         self.click_element(OrderPageLocators.date_input)
@@ -101,21 +107,17 @@ class OrderPage(BasePage):
     @allure.step("Выбрать срок аренды")
     def select_rental_period(self):
         self.click_element(OrderPageLocators.rental_period)
-        choose_period = WebDriverWait(self.driver, 20).until(expected_conditions.element_to_be_clickable(OrderPageLocators.choose_rental_period))
-        choose_period.click()    
+        self.wait_for_element(OrderPageLocators.choose_rental_period)
+        self.click_element(OrderPageLocators.choose_rental_period)    
 
     @allure.step("Скролл до элемента/кнопки Заказать")
     def scroll_to_button(self, locator, timeout=10):
-        element = self.wait_for_element(locator, timeout)
-        self.driver.execute_script("arguments[0].scrollIntoView({behavior: 'smooth', block: 'center'});", element)
-        WebDriverWait(self.driver, 5).until(lambda driver: self.is_element_visible(element))
+        self.scroll_to_element(locator, timeout)
 
-    @allure.step("Проверка видимости кнопки Заказать, логирование результата проверки")
+    @allure.step("Проверка видимости кнопки Заказать")
     def is_element_visible_button(self, element):
         visibility = element.is_displayed() and element.size['height'] > 0 and element.size['width'] > 0
-        print(f"Элемент {element.get_attribute('id')} видимый: {visibility}")
-        return visibility      
-
+        return visibility
    
     @allure.step("Подождать прогрузки страницы 'Хотите оформить заказ' и нажатие кнопки 'Да'")
     def click_on_button_YES(self, timeout=10):
@@ -132,22 +134,21 @@ class OrderPage(BasePage):
 
     @allure.step("Подождать загрузки главной страницы Самоката")
     def wait_for_home_page_load(self, timeout=50):
-        return WebDriverWait(self.driver, timeout).until(expected_conditions.visibility_of_element_located(OrderPageLocators.home_page))
-
+        self.wait_for_element(OrderPageLocators.home_page, timeout)
 
     @allure.step("Переключиться на новое окно")
     def switch_to_new_window(self):
-        current_window = self.driver.current_window_handle
-        WebDriverWait(self.driver, 10).until(expected_conditions.number_of_windows_to_be(2))
-        windows = self.driver.window_handles
-        self.driver.switch_to.window(windows[1])
+        current_window = self.get_current_window_handle()
+        self.wait_for_window_count(2, 10)
+        windows = self.get_window_handles()
+        self.switch_to_window(windows[1])
         return current_window
 
     @allure.step("Вернуться в исходное окно")
     def switch_back_to_original_window(self, original_window):
-        self.driver.close()
-        self.driver.switch_to.window(original_window)
-
+        self.close_current_window()
+        self.switch_to_window(original_window)
+        
     @allure.step("Проверить работу логотипа Яндекса")
     def check_yandex_logo(self):
         self.click_logo_yandex()
@@ -161,10 +162,9 @@ class OrderPage(BasePage):
     def click_logo_yandex(self):
         self.click_element(OrderPageLocators.logo_Yandex)
     
-
     @allure.step("Подождать загрузки страницы Дзен")
     def wait_for_dzen_page_load(self, timeout=60):
-        return WebDriverWait(self.driver, timeout).until(expected_conditions.visibility_of_element_located(OrderPageLocators.dzen))    
+        self.wait_for_element(OrderPageLocators.dzen, timeout) 
 
     @allure.step("Очистить поля формы")
     def clear_form_fields(self):
@@ -174,6 +174,3 @@ class OrderPage(BasePage):
         self.clear_input(OrderPageLocators.metro)
         self.clear_input(OrderPageLocators.phone)
         self.clear_input(OrderPageLocators.comment)
-
-
-   

@@ -11,21 +11,35 @@ class BasePage:
         
     def __init__(self, driver):
         self.driver = driver
+
+    def execute_script(self, script, *args):
+        return self.driver.execute_script(script, *args)    
     
+    @allure.step("Открыть URL")
+    def open_url(self, url):
+        self.driver.get(url)
+
     @allure.step("Открыть главную страницу")
     def open_main_page(self):
         self.driver.get(main_site)
         self.wait_for_element(BasePageLocators.main_header, 50)
 
-   
+    @allure.step("Ожидать исчезновения элемента")
+    def wait_for_element_disappear(self, locator, timeout=30):
+        WebDriverWait(self.driver, timeout).until_not(expected_conditions.presence_of_element_located(locator))
+
     @allure.step("Подождать появления элемента")
     def wait_for_element(self, locator, timeout=30):
         return WebDriverWait(self.driver, timeout).until(expected_conditions.visibility_of_element_located(locator))
-    
+
+    @allure.step("Ожидать кликабельность элемента")
+    def wait_for_element_clickable(self, locator, timeout=30):
+        return WebDriverWait(self.driver, timeout).until(expected_conditions.element_to_be_clickable(locator))
+
+     
     @allure.step("Проверить отображение элемента")
-    def check_display_element(self, locator):
-        element = self.wait_for_element(locator)
-        return element.is_displayed()
+    def is_element_visible(self, element):
+        return element.is_displayed() and element.size['height'] > 0 and element.size['width'] > 0
 
     @allure.step("Проверить наличие текста в заголовке")
     def get_element_text(self, locator):
@@ -53,6 +67,15 @@ class BasePage:
         select = Select(element)
         select.select_by_visible_text(value)
 
+    @allure.step("Скролл до элемента/кнопки")
+    def scroll_to_element(self, locator, timeout=10):
+        element = self.wait_for_element(locator, timeout)
+        self.execute_script("arguments[0].scrollIntoView({behavior: 'smooth', block: 'center'});", element)
+        assert self.is_element_visible(element), "Элемент не стал видимым после скролла"
+
+
+
+
     @allure.step("Очистить поле ввода")
     def clear_input(self, locator):
         element = self.wait_for_element(locator)
@@ -67,10 +90,31 @@ class BasePage:
         element = self.wait_for_element(locator, timeout)
         return element.text     
  
+    @allure.step("Получить текущий handle окна")
+    def get_current_window_handle(self):
+        return self.driver.current_window_handle
 
+    @allure.step("Дождаться определенного количества окон")
+    def wait_for_window_count(self, count, timeout): 
+        WebDriverWait(self.driver, timeout).until(lambda driver: len(driver.window_handles) == count)
+
+    @allure.step("Получить все handles окон")
+    def get_window_handles(self):
+        return self.driver.window_handles
+    
+    @allure.step("Закрыть текущее окно")
+    def close_current_window(self):
+        self.driver.close()
+
+    @allure.step("Переключиться на указанное окно")
+    def switch_to_window(self, handle):
+        self.driver.switch_to.window(handle)
+        
     @allure.step("Получить текущий URL")
     def get_current_url(self):
         return self.driver.current_url
         
     
-    
+    @allure.step("Очистить все cookie")
+    def clear_all_cookies(self):
+        self.driver.delete_all_cookies()

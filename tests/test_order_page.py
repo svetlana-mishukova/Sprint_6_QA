@@ -24,7 +24,8 @@ class TestOrderScooter:
         ]
     ) 
 
-    def test_order_flow(self, order_page, test_data, entry_point): 
+    def test_order_flow(self, browser, test_data, entry_point): 
+        order_page = OrderPage(browser)
         order_page.open_main_page()  
         order_page.start_order_flow(entry_point)
       
@@ -40,7 +41,8 @@ class TestOrderScooter:
 
     @allure.title("Логотип «Самокат»")
     @allure.description("Проверить: если нажать на логотип «Самоката», попадёшь на главную страницу Самоката")
-    def test_logo_scooter(self, order_page):
+    def test_logo_scooter(self, browser):
+        order_page = OrderPage(browser)
         order_page.open_main_page()
         order_page.click_logo_scooter()
         order_page.wait_for_home_page_load(timeout=60)
@@ -50,8 +52,12 @@ class TestOrderScooter:
 
     @allure.title("Логотип «Яндекс")
     @allure.description("Проверить: если нажать на логотип Яндекса, в новом окне через редирект откроется главная страница Дзена")
-    def test_logo_yandex(self, order_page): 
+    def test_logo_yandex(self, browser): 
+        order_page = OrderPage(browser)
         order_page.open_main_page()
         current_url = order_page.check_yandex_logo()
         assert 'https://dzen.ru/?yredirect=true' in current_url
+
+
+
        
